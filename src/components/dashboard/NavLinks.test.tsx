@@ -1,7 +1,7 @@
 import { usePathname } from 'next/navigation'
 import { describe, it, vi, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import NavLinks from './NavLinks'
+import NavLinks, { NavLinksFallback } from './NavLinks'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
@@ -52,5 +52,35 @@ describe('NavLinks', () => {
 
     const link = screen.queryByRole('link', { current: 'page' })
     expect(link).not.toBeInTheDocument()
+  })
+  it('marks Tasks as active on a task URL', () => {
+    renderNavLinks('/dashboard/tasks/cd9c54e5-1b6f-4c4e-9a3e-2f1d8b7a6c50')
+
+    const links = screen.getAllByRole('link', { current: 'page' })
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveAccessibleName('Tasks')
+  })
+  it('does not mark a link active on a URL that only shares its prefix', () => {
+    renderNavLinks('/dashboard/tasks-archive')
+
+    const link = screen.queryByRole('link', { current: 'page' })
+    expect(link).not.toBeInTheDocument()
+  })
+})
+
+describe('NavLinksFallback', () => {
+  it.each(routes)('links $name to its $href', ({ name, href }) => {
+    render(<NavLinksFallback />, { wrapper: Providers })
+
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+  })
+  it('marks no link as active without reading the pathname', () => {
+    vi.mocked(usePathname).mockClear()
+    render(<NavLinksFallback />, { wrapper: Providers })
+
+    expect(
+      screen.queryByRole('link', { current: 'page' }),
+    ).not.toBeInTheDocument()
+    expect(usePathname).not.toHaveBeenCalled()
   })
 })

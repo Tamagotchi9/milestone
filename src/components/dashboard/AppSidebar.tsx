@@ -4,7 +4,7 @@ import {
   SidebarFooter,
   SidebarGroup,
 } from '@/components/ui/sidebar'
-import NavLinks from '@/components/dashboard/NavLinks'
+import NavLinks, { NavLinksFallback } from '@/components/dashboard/NavLinks'
 import { Suspense } from 'react'
 import UserMenu from '@/components/dashboard/UserMenu'
 import UserMenuSkeleton from '@/components/dashboard/UserMenuSkeleton'
@@ -14,7 +14,9 @@ const AppSidebar = () => {
     <Sidebar collapsible="icon">
       <SidebarContent>
         <SidebarGroup>
-          <NavLinks />
+          <Suspense fallback={<NavLinksFallback />}>
+            <NavLinks />
+          </Suspense>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
