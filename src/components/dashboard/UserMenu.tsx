@@ -7,8 +7,10 @@ import {
 } from '@/components/ui/sidebar'
 import UserMenuDropdown from '@/components/dashboard/UserMenuDropdown'
 import UserMenuInfo from '@/components/dashboard/UserMenuInfo'
+import { connection } from 'next/server'
 
 const UserMenu = async () => {
+  await connection()
   const { data: session } = await auth.getSession()
 
   if (!session || !session.user) {
