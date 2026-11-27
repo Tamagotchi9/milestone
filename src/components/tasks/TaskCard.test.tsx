@@ -25,6 +25,13 @@ describe('TaskCard', () => {
       screen.getByRole('heading', { name: 'Write task cards' }),
     ).toBeInTheDocument()
   })
+  it('links the title to the task page', () => {
+    render(<TaskCard task={task} />)
+
+    expect(
+      screen.getByRole('link', { name: 'Write task cards' }),
+    ).toHaveAttribute('href', `/dashboard/tasks/${task.id}`)
+  })
   it('shows description, priority and status labels', () => {
     render(<TaskCard task={task} />)
 

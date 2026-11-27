@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { CalendarIcon } from 'lucide-react'
 import type { Task } from '@/db/types'
 import { Badge } from '@/components/ui/badge'
@@ -17,14 +18,22 @@ interface TaskCardProps {
 
 const TaskCard = ({ task }: TaskCardProps) => {
   return (
-    <Card className="h-full transition-shadow hover:shadow-md">
+    // The title link stretches over the whole card with ::after, so a click
+    // anywhere opens the task. Buttons sit above it to keep their own clicks.
+    <Card className="relative h-full transition-shadow hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring [&_button]:relative [&_button]:z-10">
       <CardHeader className="flex flex-wrap items-center gap-2">
         <TaskPriorityMenu id={task.id} priority={task.priority} />
         <Badge variant="outline">{TASK_STATUS_LABEL[task.status]}</Badge>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-2">
         <h3 className="text-base leading-6 font-semibold [overflow-wrap:anywhere]">
-          {task.title}
+          <Link
+            href={`/dashboard/tasks/${task.id}`}
+            scroll={false}
+            className="outline-none after:absolute after:inset-0"
+          >
+            {task.title}
+          </Link>
         </h3>
         {task.description && (
           <p className="line-clamp-3 text-sm leading-relaxed [overflow-wrap:anywhere] text-muted-foreground">

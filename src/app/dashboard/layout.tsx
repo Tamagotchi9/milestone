@@ -8,6 +8,7 @@ import AppSidebar from '@/components/dashboard/AppSidebar'
 
 export default function DashboardLayout({
   children,
+  modal,
 }: LayoutProps<'/dashboard'>) {
   return (
     <TooltipProvider>
@@ -18,6 +19,10 @@ export default function DashboardLayout({
             <SidebarTrigger />
           </header>
           <div className="flex flex-1 flex-col">{children}</div>
+          {/* A click on a task card is intercepted by @modal/(.)tasks/[id]
+              and opens the task in a sheet over the list. A direct visit or
+              a reload of /dashboard/tasks/[id] renders the full page. */}
+          {modal}
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
