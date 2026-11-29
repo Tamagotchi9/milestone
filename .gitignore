@@ -1,13 +1,18 @@
-# Nuxt dev/build outputs
-.output
-.data
-.nuxt
-.nitro
-.cache
-dist
+# Next.js dev/build outputs
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Drizzle pull output
+/.drizzle-pull/
 
 # Node dependencies
 node_modules
+
+# Test coverage
+/coverage
 
 # Logs
 logs
@@ -18,6 +23,8 @@ logs
 .fleet
 .idea
 .worktrees/
+*.pem
+.vercel
 
 # Local env files
 .env
@@ -27,6 +34,6 @@ logs
 # Supabase CLI local state
 supabase/.temp/
 
-# Stryker reports and temporary files
-/reports/mutation/
-.stryker-tmp
+# AI tooling
+.omc/
+.neon

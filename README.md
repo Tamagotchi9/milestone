@@ -1,87 +1,48 @@
 # Milestone
 
-A Nuxt 4 productivity dashboard with Supabase auth/data and a Pomidoro timer flow.
-
-## What this project includes
-
-- Dashboard layout with authenticated user context
-- Pomidoro timer page (`/dashboard/pomidoro`) with work/break cycles
-- Supabase integration for auth and app data
-- Nuxt UI + TailwindCSS for the interface
-- Pinia for client-side state
+A productivity dashboard for tasks, habits and focus sessions. This branch rewrites the Nuxt + Supabase app (still on `develop`) in Next.js + Neon. The plan and open stages are tracked outside the repo; features are not ported yet.
 
 ## Tech stack
 
-- Nuxt 4
-- Vue 3 + TypeScript
-- `@nuxt/ui`
-- `@nuxtjs/supabase` + `@supabase/supabase-js`
-- Pinia
-- TailwindCSS
-- ESLint + Prettier
+- Next.js 16 (App Router), React 19, TypeScript
+- Tailwind CSS 4, shadcn/ui (Radix)
+- Neon Postgres (`pg`), Drizzle ORM
+- Neon Auth (Managed Better Auth, `@neon/auth`)
+- Vitest, React Testing Library
+- ESLint, Prettier
 
 ## Getting started
 
-This project uses [pnpm](https://pnpm.io/) as its package manager.
-
-### Install pnpm
-
-**With Corepack** (recommended; included with Node.js 16.13+):
-
-```bash
-corepack enable
-corepack prepare pnpm@latest --activate
-```
-
-**With npm:**
-
-```bash
-npm install -g pnpm
-```
-
-**Standalone installer** (macOS/Linux):
-
-```bash
-curl -fsSL https://get.pnpm.io/install.sh | sh -
-```
-
-See the [pnpm installation docs](https://pnpm.io/installation) for other platforms and options.
-
-### Setup and run
-
-Install dependencies:
-
 ```bash
 pnpm install
-```
-
-Run the development server:
-
-```bash
+cp .env.example .env
 pnpm dev
 ```
 
-App runs on `http://localhost:3000`.
+App runs on `http://localhost:3000`. `neon deploy` pulls the Neon variables into `.env`; generate `NEON_AUTH_COOKIE_SECRET` yourself with `openssl rand -base64 32`. See [Database](#database) for `DATABASE_AUTHENTICATED_URL`.
 
 ## Scripts
 
 - `pnpm dev` - start development server
 - `pnpm build` - build for production
-- `pnpm preview` - preview production build locally
-- `pnpm generate` - generate static output
+- `pnpm start` - run the production build
+- `pnpm test` - run unit tests
 - `pnpm lint` - run ESLint
-- `pnpm lint:fix` - fix lint issues
+- `pnpm typecheck` - run the TypeScript compiler
 - `pnpm format` - format with Prettier
-- `pnpm format:check` - check formatting
+- `pnpm db:migration <name>` - create an empty SQL migration
+- `pnpm db:migrate` - apply migrations to `DATABASE_URL_UNPOOLED`
+- `pnpm db:pull` - regenerate `src/db/schema.ts` and `relations.ts` from the database
+- `pnpm db:test` - run the pgTAP tests in `drizzle/tests`
 
-## Project structure
+## Database
 
-- `app/pages/dashboard/index.vue` - dashboard landing page
-- `app/pages/dashboard/pomidoro.vue` - Pomidoro route
-- `app/components/dashboard/PomidoroTimer.vue` - timer UI and cycle logic
-- `app/layouts/dashboard.vue` - dashboard layout shell
+SQL migrations in `drizzle/` are the source of truth, because RLS policies, triggers and functions live there. `src/db/schema.ts` is generated from the database with `pnpm db:pull`: do not edit it by hand, and do not use `drizzle-kit generate` without `--custom`.
 
-## Notes
+The app connects as `authenticated_backend`, which is subject to RLS. Policies read the user from `auth.uid()`, which returns the `sub` claim of `request.jwt.claims`, so queries must set that claim inside a transaction after verifying the Neon Auth JWT. Without it, queries see no rows.
 
-- This repository currently uses the spelling **Pomidoro** in routes/components.
-- If you plan to standardize to **Pomodoro**, update route/component names and links together.
+Migrations create the role without login. After migrating a new project, enable it once and put the matching pooled URL into `DATABASE_AUTHENTICATED_URL`:
+
+```sql
+alter role authenticated_backend login password '<openssl rand -hex 32>';
+```
