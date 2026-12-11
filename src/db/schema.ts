@@ -9,9 +9,9 @@ import {
   index,
   foreignKey,
   pgPolicy,
-  date,
   check,
   integer,
+  date,
   primaryKey,
   pgEnum,
 } from 'drizzle-orm/pg-core'
@@ -54,58 +54,6 @@ export const userInNeonAuth = neonAuth.table(
     banExpires: timestamp({ withTimezone: true, mode: 'string' }),
   },
   (table) => [unique('user_email_key').on(table.email)],
-)
-
-export const tasks = pgTable(
-  'tasks',
-  {
-    id: uuid().defaultRandom().primaryKey().notNull(),
-    userId: uuid('user_id')
-      .default(sql`auth.uid()`)
-      .notNull(),
-    parentTaskId: uuid('parent_task_id'),
-    title: text().notNull(),
-    description: text(),
-    priority: tasksPriority().default('medium').notNull(),
-    status: tasksStatus().default('created').notNull(),
-    deadline: date(),
-    createdAt: timestamp('created_at', {
-      withTimezone: true,
-      mode: 'string',
-    }).defaultNow(),
-    updatedAt: timestamp('updated_at', {
-      withTimezone: true,
-      mode: 'string',
-    }).defaultNow(),
-  },
-  (table) => [
-    index('tasks_parent_task_id_idx')
-      .using('btree', table.parentTaskId.asc().nullsLast().op('uuid_ops'))
-      .where(sql`(parent_task_id IS NOT NULL)`),
-    index('tasks_user_created_idx').using(
-      'btree',
-      table.userId.asc().nullsLast().op('uuid_ops'),
-      table.createdAt.desc().nullsFirst().op('uuid_ops'),
-    ),
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [userInNeonAuth.id],
-      name: 'tasks_user_id_fkey',
-    }).onDelete('cascade'),
-    foreignKey({
-      columns: [table.userId, table.parentTaskId],
-      foreignColumns: [table.id, table.userId],
-      name: 'tasks_parent_task_id_fkey',
-    }).onDelete('cascade'),
-    unique('tasks_id_user_id_key').on(table.userId, table.id),
-    pgPolicy('Users see own tasks', {
-      as: 'permissive',
-      for: 'all',
-      to: ['authenticated'],
-      using: sql`(( SELECT auth.uid() AS uid) = user_id)`,
-      withCheck: sql`(( SELECT auth.uid() AS uid) = user_id)`,
-    }),
-  ],
 )
 
 export const pomodoroSessions = pgTable(
@@ -180,6 +128,70 @@ export const pomodoroSessions = pgTable(
       'pomodoro_sessions_legacy_completed_sync_check',
       sql`was_completed = (status = 'completed'::pomodoro_session_status)`,
     ),
+  ],
+)
+
+export const tasks = pgTable(
+  'tasks',
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    userId: uuid('user_id')
+      .default(sql`auth.uid()`)
+      .notNull(),
+    parentTaskId: uuid('parent_task_id'),
+    title: text().notNull(),
+    description: text(),
+    priority: tasksPriority().default('medium').notNull(),
+    status: tasksStatus().default('created').notNull(),
+    deadline: date(),
+    createdAt: timestamp('created_at', {
+      withTimezone: true,
+      mode: 'string',
+    }).defaultNow(),
+    updatedAt: timestamp('updated_at', {
+      withTimezone: true,
+      mode: 'string',
+    }).defaultNow(),
+    plannedFor: date('planned_for')
+      .default(sql`app_today()`)
+      .notNull(),
+    completedAt: timestamp('completed_at', {
+      withTimezone: true,
+      mode: 'string',
+    }),
+  },
+  (table) => [
+    index('tasks_parent_task_id_idx')
+      .using('btree', table.parentTaskId.asc().nullsLast().op('uuid_ops'))
+      .where(sql`(parent_task_id IS NOT NULL)`),
+    index('tasks_user_created_idx').using(
+      'btree',
+      table.userId.asc().nullsLast().op('uuid_ops'),
+      table.createdAt.desc().nullsFirst().op('uuid_ops'),
+    ),
+    index('tasks_user_planned_for_idx').using(
+      'btree',
+      table.userId.asc().nullsLast().op('date_ops'),
+      table.plannedFor.asc().nullsLast().op('date_ops'),
+    ),
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [userInNeonAuth.id],
+      name: 'tasks_user_id_fkey',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.userId, table.parentTaskId],
+      foreignColumns: [table.id, table.userId],
+      name: 'tasks_parent_task_id_fkey',
+    }).onDelete('cascade'),
+    unique('tasks_id_user_id_key').on(table.userId, table.id),
+    pgPolicy('Users see own tasks', {
+      as: 'permissive',
+      for: 'all',
+      to: ['authenticated'],
+      using: sql`(( SELECT auth.uid() AS uid) = user_id)`,
+      withCheck: sql`(( SELECT auth.uid() AS uid) = user_id)`,
+    }),
   ],
 )
 
