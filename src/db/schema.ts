@@ -25,14 +25,6 @@ export const pomodoroSessionStatus = pgEnum('pomodoro_session_status', [
   'abandoned',
 ])
 export const tasksPriority = pgEnum('tasks_priority', ['low', 'medium', 'high'])
-export const tasksStatus = pgEnum('tasks_status', [
-  'created',
-  'in_progress',
-  'completed',
-  'on_hold',
-  'blocked',
-  'abandoned',
-])
 
 export const userInNeonAuth = neonAuth.table(
   'user',
@@ -142,7 +134,6 @@ export const tasks = pgTable(
     title: text().notNull(),
     description: text(),
     priority: tasksPriority().default('medium').notNull(),
-    status: tasksStatus().default('created').notNull(),
     deadline: date(),
     createdAt: timestamp('created_at', {
       withTimezone: true,
