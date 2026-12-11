@@ -13,6 +13,7 @@ import {
   deleteTask,
   updateTask,
   updateTaskPriority,
+  updateTaskStatus,
 } from '@/app/dashboard/tasks/actions'
 import { initialCreateTaskState } from '@/lib/tasks/initial-create-task-state'
 import { eq } from 'drizzle-orm'
@@ -68,6 +69,13 @@ const getTaskPriority = async (userId: string, id: string) => {
     tx.select({ priority: tasks.priority }).from(tasks).where(eq(tasks.id, id)),
   )
   return task?.priority
+}
+
+const getTaskStatus = async (userId: string, id: string) => {
+  const [task] = await withClaims(userId, (tx) =>
+    tx.select({ status: tasks.status }).from(tasks).where(eq(tasks.id, id)),
+  )
+  return task?.status
 }
 
 const buildFormData = (fields: Record<string, string>) => {
@@ -382,6 +390,93 @@ describe('Tasks server actions', () => {
       )
 
       expect(await getTaskPriority(alice, task.id)).toBe('medium')
+      expect(refresh).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('updateTaskStatus', () => {
+    // No status given: the row gets the column default, 'created'.
+    const original = { title: 'Status task' } as const
+
+    it('updates own task status, refreshes the page', async () => {
+      const task = await insertTask(alice, original)
+
+      signInAs(alice)
+      await updateTaskStatus(task.id, 'completed')
+
+      expect(await getTaskStatus(alice, task.id)).toBe('completed')
+      expect(refresh).toHaveBeenCalledOnce()
+    })
+
+    it('does not update other user task status', async () => {
+      const task = await insertTask(alice, original)
+
+      signInAs(bob)
+      await updateTaskStatus(task.id, 'completed')
+
+      expect(await getTaskStatus(alice, task.id)).toBe('created')
+    })
+
+    it('updates only the given task status', async () => {
+      const task = await insertTask(alice, original)
+      const otherTask = await insertTask(alice, {
+        title: 'Other task',
+        status: 'blocked',
+      })
+
+      signInAs(alice)
+      await updateTaskStatus(task.id, 'in_progress')
+
+      expect(await getTaskStatus(alice, task.id)).toBe('in_progress')
+      expect(await getTaskStatus(alice, otherTask.id)).toBe('blocked')
+    })
+
+    it.each([
+      ['a non-uuid string', 'abc'],
+      ['a number', 42],
+      ['undefined', undefined],
+    ])('throws for %s as id without touching the database', async (_, id) => {
+      signInAs(alice)
+
+      await expect(updateTaskStatus(id, 'completed')).rejects.toThrow(
+        'Invalid task id',
+      )
+
+      expect(auth.getSession).not.toHaveBeenCalled()
+      expect(refresh).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['an unknown status', 'done'],
+      ['a label instead of a value', 'In progress'],
+      ['a number', 42],
+      ['undefined', undefined],
+      ['an empty string', ''],
+    ])(
+      'throws for %s as status without touching the database',
+      async (_, status) => {
+        signInAs(alice)
+
+        const task = await insertTask(alice, original)
+
+        await expect(updateTaskStatus(task.id, status)).rejects.toThrow(
+          'Invalid status',
+        )
+
+        expect(auth.getSession).not.toHaveBeenCalled()
+        expect(refresh).not.toHaveBeenCalled()
+        expect(await getTaskStatus(alice, task.id)).toBe('created')
+      },
+    )
+
+    it('redirects a signed out user to sign in and keeps the task status', async () => {
+      const task = await insertTask(alice, original)
+
+      await expect(updateTaskStatus(task.id, 'completed')).rejects.toThrow(
+        'Redirected to /auth/sign-in',
+      )
+
+      expect(await getTaskStatus(alice, task.id)).toBe('created')
       expect(refresh).not.toHaveBeenCalled()
     })
   })

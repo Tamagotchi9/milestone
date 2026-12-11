@@ -2,8 +2,9 @@ import { CalendarIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { getTask } from '@/lib/tasks/get-task'
 import { formatDeadline } from '@/lib/tasks/format-deadline'
-import { TASK_PRIORITY_LABEL, TASK_STATUS_LABEL } from '@/lib/tasks/labels'
+import { TASK_PRIORITY_LABEL } from '@/lib/tasks/labels'
 import TaskEditable from '@/components/tasks/TaskEditable'
+import TaskStatusMenu from '@/components/tasks/TaskStatusMenu'
 
 interface TaskDetailsProps {
   id: string
@@ -20,10 +21,7 @@ const TaskDetails = async ({ id }: TaskDetailsProps) => {
             <span className="sr-only">Priority:</span>
             {TASK_PRIORITY_LABEL[task.priority]}
           </Badge>
-          <Badge variant="outline">
-            <span className="sr-only">Status:</span>
-            {TASK_STATUS_LABEL[task.status]}
-          </Badge>
+          <TaskStatusMenu id={task.id} status={task.status} />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">
           {task.title}

@@ -5,6 +5,7 @@ import TaskCard from '@/components/tasks/TaskCard'
 vi.mock('@/app/dashboard/tasks/actions', () => ({
   deleteTask: vi.fn(),
   updateTaskPriority: vi.fn(),
+  updateTaskStatus: vi.fn(),
 }))
 
 const task = {
@@ -31,14 +32,22 @@ describe('TaskCard', () => {
       screen.getByRole('link', { name: 'Write task cards' }),
     ).toHaveAttribute('href', `/dashboard/tasks/${task.id}`)
   })
-  it('shows description, priority and status labels', () => {
+  it('shows the description and the priority label', () => {
     render(<TaskCard task={task} />)
 
     expect(
       screen.getByText('Port the card design from the Nuxt app'),
     ).toBeInTheDocument()
     expect(screen.getByText('High')).toBeInTheDocument()
-    expect(screen.getByText('In progress')).toBeInTheDocument()
+  })
+  it('lets the status be changed from the card', () => {
+    render(<TaskCard task={task} />)
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Status: In progress. Change status',
+      }),
+    ).toBeInTheDocument()
   })
   it('shows the deadline as DD.MM.YYYY with a machine-readable date', () => {
     render(<TaskCard task={task} />)

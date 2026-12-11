@@ -11,6 +11,7 @@ vi.mock('@/lib/tasks/get-task', () => ({
 
 vi.mock('@/app/dashboard/tasks/actions', () => ({
   updateTask: vi.fn(),
+  updateTaskStatus: vi.fn(),
 }))
 
 const task: Task = {
@@ -60,12 +61,21 @@ describe('TaskDetails', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows description, priority and status labels', async () => {
+  it('shows the description and the priority label', async () => {
     await renderTaskDetails()
 
     expect(screen.getByText('Show all task fields')).toBeInTheDocument()
     expect(screen.getByText('High')).toBeInTheDocument()
-    expect(screen.getByText('In progress')).toBeInTheDocument()
+  })
+
+  it('lets the status be changed from the sheet', async () => {
+    await renderTaskDetails()
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Status: In progress. Change status',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('shows the deadline as DD.MM.YYYY with a machine-readable date', async () => {

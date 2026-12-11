@@ -1,12 +1,11 @@
 import Link from 'next/link'
 import { CalendarIcon } from 'lucide-react'
 import type { Task } from '@/db/types'
-import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { formatDeadline } from '@/lib/tasks/format-deadline'
-import { TASK_STATUS_LABEL } from '@/lib/tasks/labels'
 import DeleteTaskDialog from '@/components/tasks/DeleteTaskDialog'
 import TaskPriorityMenu from '@/components/tasks/TaskPriorityMenu'
+import TaskStatusMenu from '@/components/tasks/TaskStatusMenu'
 
 interface TaskCardProps {
   task: Pick<
@@ -22,7 +21,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
     <Card className="relative h-full transition-shadow hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring [&_button]:relative [&_button]:z-10">
       <CardHeader className="flex flex-wrap items-center gap-2">
         <TaskPriorityMenu id={task.id} priority={task.priority} />
-        <Badge variant="outline">{TASK_STATUS_LABEL[task.status]}</Badge>
+        <TaskStatusMenu id={task.id} status={task.status} />
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-2">
         <h3 className="text-base leading-6 font-semibold [overflow-wrap:anywhere]">
