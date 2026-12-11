@@ -15,9 +15,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { initialCreateTaskState } from '@/lib/tasks/initial-create-task-state'
 import { TaskFormState } from '@/types/tasks'
 import { Task } from '@/db/types'
+import { Button } from '@/components/ui/button'
 
 export interface TaskFormProps {
   onSuccess: () => void
+  onCancel?: () => void
   initialValues?: Pick<Task, 'title' | 'description'>
   action: (prev: TaskFormState, formData: FormData) => Promise<TaskFormState>
   formDescription: string
@@ -27,6 +29,7 @@ export interface TaskFormProps {
 
 const TaskForm = ({
   onSuccess,
+  onCancel,
   initialValues,
   action,
   formDescription,
@@ -73,14 +76,20 @@ const TaskForm = ({
           </Field>
         </FieldGroup>
       </FieldSet>
-      <LoadingButton
-        type="submit"
-        loading={isPending}
-        loadingText={submitLoadingText}
-        className="mt-5"
-      >
-        {submitText}
-      </LoadingButton>
+      <div className="mt-5 flex w-full justify-end gap-x-2">
+        {onCancel && (
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+        <LoadingButton
+          type="submit"
+          loading={isPending}
+          loadingText={submitLoadingText}
+        >
+          {submitText}
+        </LoadingButton>
+      </div>
     </form>
   )
 }
