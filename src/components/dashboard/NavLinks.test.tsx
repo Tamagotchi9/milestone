@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({
 
 const routes = [
   { name: 'Dashboard', href: '/dashboard' },
-  { name: 'Tasks', href: '/dashboard/tasks' },
+  { name: 'Today', href: '/dashboard/tasks' },
   { name: 'Pomidoro', href: '/dashboard/pomidoro' },
   { name: 'Habits', href: '/dashboard/habits' },
 ]
@@ -53,12 +53,12 @@ describe('NavLinks', () => {
     const link = screen.queryByRole('link', { current: 'page' })
     expect(link).not.toBeInTheDocument()
   })
-  it('marks Tasks as active on a task URL', () => {
+  it('marks Today as active on a task URL', () => {
     renderNavLinks('/dashboard/tasks/cd9c54e5-1b6f-4c4e-9a3e-2f1d8b7a6c50')
 
     const links = screen.getAllByRole('link', { current: 'page' })
     expect(links).toHaveLength(1)
-    expect(links[0]).toHaveAccessibleName('Tasks')
+    expect(links[0]).toHaveAccessibleName('Today')
   })
   it('does not mark a link active on a URL that only shares its prefix', () => {
     renderNavLinks('/dashboard/tasks-archive')

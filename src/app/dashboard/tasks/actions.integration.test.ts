@@ -13,10 +13,11 @@ import {
   deleteTask,
   updateTask,
   updateTaskPriority,
-  updateTaskStatus,
+  createTask,
+  setTaskCompleted,
 } from '@/app/dashboard/tasks/actions'
 import { initialCreateTaskState } from '@/lib/tasks/initial-create-task-state'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 
 vi.mock('next/cache', () => ({
   refresh: vi.fn(),
@@ -71,11 +72,47 @@ const getTaskPriority = async (userId: string, id: string) => {
   return task?.priority
 }
 
-const getTaskStatus = async (userId: string, id: string) => {
+const getTaskDay = async (userId: string, id: string) => {
   const [task] = await withClaims(userId, (tx) =>
-    tx.select({ status: tasks.status }).from(tasks).where(eq(tasks.id, id)),
+    tx
+      .select({
+        plannedFor: tasks.plannedFor,
+        completedAt: tasks.completedAt,
+      })
+      .from(tasks)
+      .where(eq(tasks.id, id)),
   )
-  return task?.status
+  return task
+}
+
+const getOwnTasks = (userId: string) =>
+  withClaims(userId, (tx) =>
+    tx
+      .select({
+        title: tasks.title,
+        priority: tasks.priority,
+        plannedFor: tasks.plannedFor,
+        completedAt: tasks.completedAt,
+      })
+      .from(tasks),
+  )
+
+// The app's today comes from the database (Kyiv), not from this machine.
+const getAppToday = async () => {
+  const {
+    rows: [{ today }],
+  } = await withClaims(alice, (tx) =>
+    tx.execute<{ today: string }>(
+      sql`select public.app_today()::text as today`,
+    ),
+  )
+  return today
+}
+
+const daysAgo = (day: string, days: number) => {
+  const date = new Date(`${day}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() - days)
+  return date.toISOString().slice(0, 10)
 }
 
 const buildFormData = (fields: Record<string, string>) => {
@@ -304,6 +341,22 @@ describe('Tasks server actions', () => {
       expect(await getTaskFields(alice, task.id)).toEqual(original)
       expect(refresh).not.toHaveBeenCalled()
     })
+
+    it('keeps the priority, since the edit form does not send one', async () => {
+      const task = await insertTask(alice, {
+        title: 'Urgent',
+        priority: 'high',
+      })
+
+      signInAs(alice)
+      await updateTask(
+        task.id,
+        idleState,
+        buildFormData({ title: 'Still urgent' }),
+      )
+
+      expect(await getTaskPriority(alice, task.id)).toBe('high')
+    })
   })
 
   describe('updateTaskPriority', () => {
@@ -393,42 +446,115 @@ describe('Tasks server actions', () => {
       expect(refresh).not.toHaveBeenCalled()
     })
   })
-
-  describe('updateTaskStatus', () => {
-    // No status given: the row gets the column default, 'created'.
-    const original = { title: 'Status task' } as const
-
-    it('updates own task status, refreshes the page', async () => {
-      const task = await insertTask(alice, original)
-
+  describe('createTask', () => {
+    it('creates a task for today with the priority of its section', async () => {
       signInAs(alice)
-      await updateTaskStatus(task.id, 'completed')
 
-      expect(await getTaskStatus(alice, task.id)).toBe('completed')
+      const result = await createTask(
+        idleState,
+        buildFormData({ title: 'Call the bank', priority: 'high' }),
+      )
+
+      expect(result.status).toBe('success')
+      expect(await getOwnTasks(alice)).toEqual([
+        {
+          title: 'Call the bank',
+          priority: 'high',
+          plannedFor: await getAppToday(),
+          completedAt: null,
+        },
+      ])
       expect(refresh).toHaveBeenCalledOnce()
     })
 
-    it('does not update other user task status', async () => {
-      const task = await insertTask(alice, original)
+    it('falls back to medium without a valid priority', async () => {
+      signInAs(alice)
 
-      signInAs(bob)
-      await updateTaskStatus(task.id, 'completed')
+      await createTask(idleState, buildFormData({ title: 'No section' }))
+      await createTask(
+        idleState,
+        buildFormData({ title: 'Bad section', priority: 'urgent' }),
+      )
 
-      expect(await getTaskStatus(alice, task.id)).toBe('created')
+      const created = await getOwnTasks(alice)
+      expect(created.map((task) => task.priority)).toEqual(['medium', 'medium'])
     })
 
-    it('updates only the given task status', async () => {
-      const task = await insertTask(alice, original)
-      const otherTask = await insertTask(alice, {
-        title: 'Other task',
-        status: 'blocked',
+    it('returns a title error and creates nothing for an empty title', async () => {
+      signInAs(alice)
+
+      const result = await createTask(
+        idleState,
+        buildFormData({ title: '   ', priority: 'low' }),
+      )
+
+      expect(result).toMatchObject({
+        status: 'error',
+        errors: { title: 'Title is required' },
+      })
+      expect(await getOwnTasks(alice)).toEqual([])
+      expect(refresh).not.toHaveBeenCalled()
+    })
+
+    it('redirects a signed out user to sign in and creates nothing', async () => {
+      await expect(
+        createTask(idleState, buildFormData({ title: 'Sneaky' })),
+      ).rejects.toThrow('Redirected to /auth/sign-in')
+
+      expect(await getOwnTasks(alice)).toEqual([])
+    })
+  })
+
+  describe('setTaskCompleted', () => {
+    it('marks own task done, refreshes the page', async () => {
+      const task = await insertTask(alice, { title: 'Done today' })
+
+      signInAs(alice)
+      await setTaskCompleted(task.id, true)
+
+      const { completedAt, plannedFor } = await getTaskDay(alice, task.id)
+      expect(completedAt).not.toBeNull()
+      expect(plannedFor).toBe(await getAppToday())
+      expect(refresh).toHaveBeenCalledOnce()
+    })
+
+    it('moves a carried over task to today when it is done', async () => {
+      const today = await getAppToday()
+      const task = await insertTask(alice, {
+        title: 'Left from yesterday',
+        plannedFor: daysAgo(today, 1),
       })
 
       signInAs(alice)
-      await updateTaskStatus(task.id, 'in_progress')
+      await setTaskCompleted(task.id, true)
 
-      expect(await getTaskStatus(alice, task.id)).toBe('in_progress')
-      expect(await getTaskStatus(alice, otherTask.id)).toBe('blocked')
+      expect((await getTaskDay(alice, task.id)).plannedFor).toBe(today)
+    })
+
+    it('marks a done task undone and keeps its day', async () => {
+      const today = await getAppToday()
+      const task = await insertTask(alice, {
+        title: 'Undo me',
+        plannedFor: today,
+        completedAt: new Date().toISOString(),
+      })
+
+      signInAs(alice)
+      await setTaskCompleted(task.id, false)
+
+      expect(await getTaskDay(alice, task.id)).toEqual({
+        plannedFor: today,
+        completedAt: null,
+      })
+    })
+
+    it('does not change other user task', async () => {
+      const task = await insertTask(alice, { title: 'Not yours' })
+
+      signInAs(bob)
+      await setTaskCompleted(task.id, true)
+
+      expect((await getTaskDay(alice, task.id)).completedAt).toBeNull()
     })
 
     it.each([
@@ -438,7 +564,7 @@ describe('Tasks server actions', () => {
     ])('throws for %s as id without touching the database', async (_, id) => {
       signInAs(alice)
 
-      await expect(updateTaskStatus(id, 'completed')).rejects.toThrow(
+      await expect(setTaskCompleted(id, true)).rejects.toThrow(
         'Invalid task id',
       )
 
@@ -447,36 +573,33 @@ describe('Tasks server actions', () => {
     })
 
     it.each([
-      ['an unknown status', 'done'],
-      ['a label instead of a value', 'In progress'],
-      ['a number', 42],
+      ['a string', 'true'],
+      ['a number', 1],
       ['undefined', undefined],
-      ['an empty string', ''],
+      ['null', null],
     ])(
-      'throws for %s as status without touching the database',
-      async (_, status) => {
+      'throws for %s as the completed flag without touching the database',
+      async (_, completed) => {
+        const task = await insertTask(alice, { title: 'Strict flag' })
         signInAs(alice)
 
-        const task = await insertTask(alice, original)
-
-        await expect(updateTaskStatus(task.id, status)).rejects.toThrow(
-          'Invalid status',
+        await expect(setTaskCompleted(task.id, completed)).rejects.toThrow(
+          'Invalid completed flag',
         )
 
         expect(auth.getSession).not.toHaveBeenCalled()
-        expect(refresh).not.toHaveBeenCalled()
-        expect(await getTaskStatus(alice, task.id)).toBe('created')
+        expect((await getTaskDay(alice, task.id)).completedAt).toBeNull()
       },
     )
 
-    it('redirects a signed out user to sign in and keeps the task status', async () => {
-      const task = await insertTask(alice, original)
+    it('redirects a signed out user to sign in and keeps the task undone', async () => {
+      const task = await insertTask(alice, { title: 'Signed out' })
 
-      await expect(updateTaskStatus(task.id, 'completed')).rejects.toThrow(
+      await expect(setTaskCompleted(task.id, true)).rejects.toThrow(
         'Redirected to /auth/sign-in',
       )
 
-      expect(await getTaskStatus(alice, task.id)).toBe('created')
+      expect((await getTaskDay(alice, task.id)).completedAt).toBeNull()
       expect(refresh).not.toHaveBeenCalled()
     })
   })

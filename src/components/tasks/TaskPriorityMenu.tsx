@@ -32,7 +32,9 @@ const TaskPriorityMenu = ({ id, priority }: TaskPriorityMenuProps) => {
   const [optimisticPriority, setOptimisticPriority] = useOptimistic(priority)
 
   const handlePriorityChange = (nextPriority: string) => {
-    if (!isTaskPriority(nextPriority)) return
+    // Radix calls onValueChange for the checked item too; skip a no-op update.
+    if (!isTaskPriority(nextPriority) || nextPriority === optimisticPriority)
+      return
     startTransition(async () => {
       setOptimisticPriority(nextPriority)
       await updateTaskPriority(id, nextPriority)

@@ -72,6 +72,33 @@ describe('parseTaskForm', () => {
     })
   })
 
+  describe('priority', () => {
+    it.each(['high', 'medium', 'low'])('keeps priority %s', (priority) => {
+      const result = parseTaskForm(
+        buildFormData({ title: 'New Task', priority }),
+      )
+
+      expect(result).toEqual({
+        ok: true,
+        data: { title: 'New Task', description: null, priority },
+      })
+    })
+    it.each([
+      ['missing, as in the edit form', {}],
+      ['unknown', { priority: 'urgent' }],
+      ['a File', { priority: new File(['x'], 'high') }],
+    ])('leaves priority out if it is %s', (_, fields) => {
+      const result = parseTaskForm(
+        buildFormData({ title: 'New Task', ...fields }),
+      )
+
+      expect(result).toEqual({
+        ok: true,
+        data: { title: 'New Task', description: null },
+      })
+    })
+  })
+
   it('returns task data with title and description', () => {
     const result = parseTaskForm(
       buildFormData({ title: 'New Task', description: 'New Task description' }),

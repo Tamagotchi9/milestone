@@ -7,7 +7,7 @@ export type TaskFieldValues = {
 }
 
 export type ParseResult =
-  | { ok: true; data: Pick<NewTask, 'title' | 'description'> }
+  | { ok: true; data: Pick<NewTask, 'title' | 'description' | 'priority'> }
   | { ok: false; errors: TaskFieldErrors }
 
 export type TaskFormState = {

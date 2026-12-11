@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { LayoutDashboard, ListTodo, Sprout, Timer } from 'lucide-react'
+import { CalendarCheck, LayoutDashboard, Sprout, Timer } from 'lucide-react'
 import {
   SidebarMenu,
   SidebarMenuItem,
@@ -12,14 +12,14 @@ import {
 
 const routes = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Tasks', href: '/dashboard/tasks', icon: ListTodo },
+  { name: 'Today', href: '/dashboard/tasks', icon: CalendarCheck },
   { name: 'Pomidoro', href: '/dashboard/pomidoro', icon: Timer },
   { name: 'Habits', href: '/dashboard/habits', icon: Sprout },
 ]
 
 const NavMenu = ({ currentRoute }: { currentRoute: string | null }) => {
   // A section stays active on its nested URLs (/dashboard/tasks/<id> keeps
-  // Tasks active). /dashboard is the parent of every route, so it only
+  // Today active). /dashboard is the parent of every route, so it only
   // matches exactly.
   const isActiveLink = (href: string) =>
     currentRoute === href ||

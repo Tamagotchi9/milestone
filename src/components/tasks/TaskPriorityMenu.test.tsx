@@ -98,4 +98,11 @@ describe('TaskPriorityMenu', () => {
       screen.getByRole('button', { name: 'Priority: Medium. Change priority' }),
     ).toBeInTheDocument()
   })
+  it('does not call the action when the current priority is picked again', async () => {
+    const { user } = await renderOpenMenu()
+
+    await user.click(screen.getByRole('menuitemradio', { name: 'Low' }))
+
+    expect(updateTaskPriority).not.toHaveBeenCalled()
+  })
 })
