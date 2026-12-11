@@ -7,7 +7,7 @@ import { parseTaskForm } from '@/lib/tasks/parse-task-form'
 import { TaskFormState } from '@/types/tasks'
 import { getString } from '@/lib/tasks/get-string'
 import { initialCreateTaskState } from '@/lib/tasks/initial-create-task-state'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { isUuid } from '@/lib/is-uuid'
 import { isTaskPriority } from '@/lib/tasks/is-task-priority'
 
@@ -84,6 +84,31 @@ export const updateTaskPriority = async (id: unknown, newPriority: unknown) => {
   }
   await withUserDb((tx) =>
     tx.update(tasks).set({ priority: newPriority }).where(eq(tasks.id, id)),
+  )
+  refresh()
+}
+
+export const setTaskCompleted = async (id: unknown, completed: unknown) => {
+  if (!isUuid(id)) {
+    throw new Error('Invalid task id')
+  }
+  if (typeof completed !== 'boolean') {
+    throw new Error('Invalid completed flag')
+  }
+  await withUserDb((tx) =>
+    tx
+      .update(tasks)
+      .set(
+        completed
+          ? {
+              completedAt: sql`now()`,
+              // A task carried over from an earlier day is done today, so it
+              // moves to today and stays in today's list once it is ticked.
+              plannedFor: sql`greatest(${tasks.plannedFor}, public.app_today())`,
+            }
+          : { completedAt: null },
+      )
+      .where(eq(tasks.id, id)),
   )
   refresh()
 }

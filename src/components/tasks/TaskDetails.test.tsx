@@ -11,6 +11,8 @@ vi.mock('@/lib/tasks/get-task', () => ({
 
 vi.mock('@/app/dashboard/tasks/actions', () => ({
   updateTask: vi.fn(),
+  updateTaskPriority: vi.fn(),
+  setTaskCompleted: vi.fn(),
 }))
 
 const task: Task = {
@@ -24,6 +26,8 @@ const task: Task = {
   deadline: '2026-11-30',
   createdAt: '2026-11-26T10:00:00+00:00',
   updatedAt: '2026-11-26T10:00:00+00:00',
+  plannedFor: '2026-11-26',
+  completedAt: null,
 }
 
 // An async Server Component is a plain async function: await it to get the
@@ -60,12 +64,39 @@ describe('TaskDetails', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows description, priority and status labels', async () => {
+  it('shows the description', async () => {
     await renderTaskDetails()
 
     expect(screen.getByText('Show all task fields')).toBeInTheDocument()
-    expect(screen.getByText('High')).toBeInTheDocument()
-    expect(screen.getByText('In progress')).toBeInTheDocument()
+  })
+
+  it('lets the priority, and so the section, be changed from the sheet', async () => {
+    await renderTaskDetails()
+
+    expect(
+      screen.getByRole('button', { name: 'Priority: High. Change priority' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows an open task as not done, title not struck through', async () => {
+    await renderTaskDetails()
+
+    expect(screen.getByRole('checkbox', { name: 'Done' })).not.toBeChecked()
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveClass(
+      'line-through',
+    )
+  })
+
+  it('shows a done task as done, title struck through', async () => {
+    await renderTaskDetails({
+      ...task,
+      completedAt: '2026-11-26T12:00:00+00:00',
+    })
+
+    expect(screen.getByRole('checkbox', { name: 'Done' })).toBeChecked()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass(
+      'line-through',
+    )
   })
 
   it('shows the deadline as DD.MM.YYYY with a machine-readable date', async () => {

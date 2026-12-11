@@ -1,9 +1,10 @@
 import { CalendarIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { cn } from 'cn'
 import { getTask } from '@/lib/tasks/get-task'
 import { formatDeadline } from '@/lib/tasks/format-deadline'
-import { TASK_PRIORITY_LABEL, TASK_STATUS_LABEL } from '@/lib/tasks/labels'
 import TaskEditable from '@/components/tasks/TaskEditable'
+import TaskPriorityMenu from '@/components/tasks/TaskPriorityMenu'
+import TaskDoneCheckbox from '@/components/tasks/TaskDoneCheckbox'
 
 interface TaskDetailsProps {
   id: string
@@ -13,19 +14,25 @@ const TaskDetails = async ({ id }: TaskDetailsProps) => {
   const task = await getTask(id)
 
   return (
-    <TaskEditable task={task}>
+    // Only the fields the client form needs cross into the RSC payload.
+    <TaskEditable
+      task={{ id: task.id, title: task.title, description: task.description }}
+    >
       <article className="flex max-w-3xl flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">
-            <span className="sr-only">Priority:</span>
-            {TASK_PRIORITY_LABEL[task.priority]}
-          </Badge>
-          <Badge variant="outline">
-            <span className="sr-only">Status:</span>
-            {TASK_STATUS_LABEL[task.status]}
-          </Badge>
+        <div className="flex flex-wrap items-center gap-4">
+          <TaskPriorityMenu id={task.id} priority={task.priority} />
+          <TaskDoneCheckbox
+            id={task.id}
+            completed={task.completedAt !== null}
+          />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">
+        <h1
+          className={cn(
+            'text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]',
+            task.completedAt !== null &&
+              'text-muted-foreground line-through decoration-2',
+          )}
+        >
           {task.title}
         </h1>
         {task.description && (

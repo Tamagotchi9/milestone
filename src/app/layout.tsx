@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'Milestone',
-  description: 'Tasks, habits and focus sessions in one dashboard.',
+  description: 'Plan today in three priorities and win the day.',
 }
 
 const RootLayout = ({ children }: LayoutProps<'/'>) => (
