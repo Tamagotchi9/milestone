@@ -22,7 +22,6 @@ const task: Task = {
   title: 'Write the task page',
   description: 'Show all task fields',
   priority: 'high',
-  status: 'in_progress',
   deadline: '2026-11-30',
   createdAt: '2026-11-26T10:00:00+00:00',
   updatedAt: '2026-11-26T10:00:00+00:00',
