@@ -9,6 +9,10 @@ vi.mock('@/lib/tasks/get-task', () => ({
   getTask: vi.fn(),
 }))
 
+vi.mock('@/app/dashboard/tasks/actions', () => ({
+  updateTask: vi.fn(),
+}))
+
 const task: Task = {
   id: 'cd9c54e5-1b6f-4c4e-9a3e-2f1d8b7a6c50',
   userId: '27726ae4-3c1d-4b8e-9f2a-6d5e4c3b2a10',
@@ -38,6 +42,14 @@ describe('TaskDetails', () => {
     await renderTaskDetails()
 
     expect(getTask).toHaveBeenCalledWith(task.id)
+  })
+
+  it('offers to edit the task', async () => {
+    await renderTaskDetails()
+
+    expect(
+      screen.getByRole('button', { name: 'Edit Write the task page' }),
+    ).toBeInTheDocument()
   })
 
   it('shows the title as the page heading', async () => {

@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { TaskFormState } from '@/types/tasks'
 
 const onSuccessMock = vi.fn()
+const onCancelMock = vi.fn()
 const actionMock = vi.fn<TaskFormProps['action']>()
 
 const renderTaskForm = (props: Partial<TaskFormProps> = {}) => {
@@ -111,5 +112,19 @@ describe('TaskForm', () => {
     expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue(
       'Its an old task',
     )
+  })
+  it('has no Cancel button without onCancel', () => {
+    renderTaskForm()
+
+    expect(
+      screen.queryByRole('button', { name: 'Cancel' }),
+    ).not.toBeInTheDocument()
+  })
+  it('calls onCancel on Cancel click without submitting the form', async () => {
+    const user = renderTaskForm({ onCancel: onCancelMock })
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(onCancelMock).toHaveBeenCalledOnce()
+    expect(actionMock).not.toHaveBeenCalled()
   })
 })

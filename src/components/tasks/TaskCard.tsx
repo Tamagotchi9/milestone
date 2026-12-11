@@ -6,7 +6,6 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { formatDeadline } from '@/lib/tasks/format-deadline'
 import { TASK_STATUS_LABEL } from '@/lib/tasks/labels'
 import DeleteTaskDialog from '@/components/tasks/DeleteTaskDialog'
-import UpdateTaskDialog from '@/components/tasks/UpdateTaskDialog'
 import TaskPriorityMenu from '@/components/tasks/TaskPriorityMenu'
 
 interface TaskCardProps {
@@ -51,7 +50,6 @@ const TaskCard = ({ task }: TaskCardProps) => {
         )}
       </CardContent>
       <CardFooter className="justify-end py-2">
-        <UpdateTaskDialog task={task} />
         <DeleteTaskDialog taskId={task.id} taskTitle={task.title} />
       </CardFooter>
     </Card>

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { signOutUser } from '@/app/auth/actions'
 import { Button } from '@/components/ui/button'
@@ -7,6 +8,7 @@ import { db } from '@/db'
 import { auth } from '@/lib/auth/server'
 
 const DashboardContent = async () => {
+  await connection()
   const { data: session } = await auth.getSession()
 
   if (!session?.user) {
