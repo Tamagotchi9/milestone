@@ -4,7 +4,6 @@ import TaskCard from '@/components/tasks/TaskCard'
 
 vi.mock('@/app/dashboard/tasks/actions', () => ({
   deleteTask: vi.fn(),
-  updateTask: vi.fn(),
   updateTaskPriority: vi.fn(),
 }))
 
@@ -62,5 +61,12 @@ describe('TaskCard', () => {
     expect(
       screen.getByRole('button', { name: 'Delete Write task cards' }),
     ).toBeInTheDocument()
+  })
+  it('leaves editing to the task sheet', () => {
+    render(<TaskCard task={task} />)
+
+    expect(
+      screen.queryByRole('button', { name: /update|edit/i }),
+    ).not.toBeInTheDocument()
   })
 })
