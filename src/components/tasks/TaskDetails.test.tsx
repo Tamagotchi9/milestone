@@ -2,16 +2,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import TaskDetails from '@/components/tasks/TaskDetails'
 import { getTask } from '@/lib/tasks/get-task'
+import { getSubtasks } from '@/lib/tasks/get-subtasks'
 import type { Task } from '@/db/types'
 
 vi.mock('@/lib/tasks/get-task', () => ({
   getTask: vi.fn(),
 }))
 
+vi.mock('@/lib/tasks/get-subtasks', () => ({
+  getSubtasks: vi.fn(),
+}))
+
 vi.mock('@/app/dashboard/tasks/actions', () => ({
   updateTask: vi.fn(),
   updateTaskPriority: vi.fn(),
   setTaskCompleted: vi.fn(),
+  createSubtask: vi.fn(),
 }))
 
 const task: Task = {
@@ -30,6 +36,7 @@ const task: Task = {
 
 const renderTaskDetails = async (value: Task = task) => {
   vi.mocked(getTask).mockResolvedValue(value)
+  vi.mocked(getSubtasks).mockResolvedValue([])
   render(await TaskDetails({ id: value.id }))
 }
 
