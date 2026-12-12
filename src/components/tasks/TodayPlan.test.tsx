@@ -4,7 +4,6 @@ import TodayPlan from '@/components/tasks/TodayPlan'
 import { getTodayTasks } from '@/lib/tasks/get-today-tasks'
 import type { TodayTask } from '@/lib/tasks/get-today-tasks'
 
-// getTodayTasks is covered by its integration tests; here it only feeds the markup.
 vi.mock('@/lib/tasks/get-today-tasks', () => ({
   getTodayTasks: vi.fn(),
 }))

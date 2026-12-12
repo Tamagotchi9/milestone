@@ -131,8 +131,6 @@ describe('TaskRow', () => {
 
   it('a click on the move button does not open the sheet', async () => {
     const user = renderTaskRow()
-    // The sheet opens by navigating through the title link, so a click that
-    // never reaches the link cannot open it.
     const onLinkClick = vi.fn()
     screen.getByRole('link').addEventListener('click', onLinkClick)
 

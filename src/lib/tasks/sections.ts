@@ -1,6 +1,5 @@
 import type { Task } from '@/db/types'
 
-// Today's plan is three sections, one per priority, from top to bottom.
 export const TASK_SECTION_ORDER = ['high', 'medium', 'low'] as const
 
 export const TASK_SECTION: Record<
@@ -8,7 +7,6 @@ export const TASK_SECTION: Record<
   {
     title: string
     description: string
-    // Also colours the ring shown while a task is dragged over the section.
     className: string
     dotClassName: string
   }

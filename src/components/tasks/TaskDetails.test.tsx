@@ -4,7 +4,6 @@ import TaskDetails from '@/components/tasks/TaskDetails'
 import { getTask } from '@/lib/tasks/get-task'
 import type { Task } from '@/db/types'
 
-// getTask is covered by its integration tests; here it only feeds the markup.
 vi.mock('@/lib/tasks/get-task', () => ({
   getTask: vi.fn(),
 }))
@@ -29,8 +28,6 @@ const task: Task = {
   completedAt: null,
 }
 
-// An async Server Component is a plain async function: await it to get the
-// JSX, then render that like any other element.
 const renderTaskDetails = async (value: Task = task) => {
   vi.mocked(getTask).mockResolvedValue(value)
   render(await TaskDetails({ id: value.id }))

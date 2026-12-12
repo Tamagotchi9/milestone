@@ -14,9 +14,6 @@ interface QuickAddTaskProps {
   priority: Task['priority']
 }
 
-// Adds a task to today's plan in one priority section: type and press Enter.
-// React resets the form after a successful action, so the field clears; on a
-// validation error it comes back with what was typed.
 const QuickAddTask = ({ priority }: QuickAddTaskProps) => {
   const [state, formAction, isPending] = useActionState(
     createTask,

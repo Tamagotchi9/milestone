@@ -9,7 +9,6 @@ interface TaskDoneCheckboxProps {
   completed: boolean
 }
 
-// The done toggle of the task sheet, with a visible label.
 const TaskDoneCheckbox = ({ id, completed }: TaskDoneCheckboxProps) => {
   const [optimisticCompleted, setCompleted] = useTaskCompleted(id, completed)
   const checkboxId = `task-done-${id}`

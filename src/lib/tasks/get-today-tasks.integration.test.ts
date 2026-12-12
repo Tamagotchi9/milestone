@@ -52,7 +52,6 @@ beforeEach(async () => {
 
   alice = await createTestUser()
   bob = await createTestUser()
-  // Today in the app's time zone, as the database sees it.
   const {
     rows: [row],
   } = await withClaims(alice, (tx) =>

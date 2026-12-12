@@ -5,9 +5,6 @@ import { Pool } from 'pg'
 import { withVerifiedTls } from '@/db/connection-string'
 import { userInNeonAuth } from '@/db/schema'
 
-// Integration tests only. The app role cannot write neon_auth."user", so test
-// users are created by the owner. Tasks are not: the insert trigger needs claims,
-// so tests create them through withClaims, the same way the app does.
 const ownerPool = new Pool({
   connectionString: withVerifiedTls(process.env.DATABASE_URL_UNPOOLED!),
 })
@@ -26,8 +23,6 @@ export const createTestUser = async () => {
   return id
 }
 
-// Matching on the domain also removes users left behind by a crashed run.
-// Their tasks go with them through on delete cascade.
 export const deleteTestUsers = () =>
   ownerDb
     .delete(userInNeonAuth)

@@ -65,7 +65,6 @@ describe('TaskSheet', () => {
 
     await user.keyboard('{Escape}')
 
-    // router.back() unmounts the sheet; until then it must not close itself.
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 })

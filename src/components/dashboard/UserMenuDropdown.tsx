@@ -26,7 +26,6 @@ const UserMenuDropdown = ({
   image,
   children,
 }: UserMenuDropdownProps) => {
-  // Open to the right of the sidebar on desktop, where a collapsed sidebar is only 48px wide.
   const { isMobile } = useSidebar()
 
   return (

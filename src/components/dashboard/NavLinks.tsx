@@ -18,13 +18,9 @@ const routes = [
 ]
 
 const NavMenu = ({ currentRoute }: { currentRoute: string | null }) => {
-  // A section stays active on its nested URLs (/dashboard/tasks/<id> keeps
-  // Today active). /dashboard is the parent of every route, so it only
-  // matches exactly.
   const isActiveLink = (href: string) =>
     currentRoute === href ||
     (href !== '/dashboard' && !!currentRoute?.startsWith(`${href}/`))
-  // On mobile the menu is an overlay, so close it once a page is chosen.
   const { setOpenMobile } = useSidebar()
 
   return (
@@ -53,9 +49,6 @@ const NavMenu = ({ currentRoute }: { currentRoute: string | null }) => {
 
 const NavLinks = () => <NavMenu currentRoute={usePathname()} />
 
-// Under a dynamic route like /dashboard/tasks/[id] the pathname is unknown at
-// build time, so usePathname suspends. The fallback keeps the links in the
-// static shell, just without the active one.
 export const NavLinksFallback = () => <NavMenu currentRoute={null} />
 
 export default NavLinks
