@@ -8,8 +8,6 @@ interface TaskPeekProps {
   closeTo?: string
 }
 
-// The sheet opens at once; params and the task stream in behind Suspense,
-// so the rest of the page stays in the static shell (Cache Components).
 const TaskPeek = ({ params, closeTo }: TaskPeekProps) => {
   return (
     <TaskSheet closeTo={closeTo}>

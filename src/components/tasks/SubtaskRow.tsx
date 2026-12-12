@@ -10,8 +10,6 @@ interface SubtaskRowProps {
   subtask: Subtask
 }
 
-// A subtask in its task's sheet: tick it off here, or open it to edit or
-// delete it.
 const SubtaskRow = ({ subtask }: SubtaskRowProps) => {
   const [completed, setCompleted] = useTaskCompleted(
     subtask.id,

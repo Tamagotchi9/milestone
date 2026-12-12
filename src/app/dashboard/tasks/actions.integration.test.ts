@@ -27,8 +27,6 @@ vi.mock('@/lib/auth/server', () => ({
   auth: { getSession: vi.fn() },
 }))
 
-// The real redirect() throws an internal NEXT_REDIRECT error. The mock keeps
-// the throw, so the action still stops there, with a message to assert on.
 vi.mock('next/navigation', () => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`Redirected to ${url}`)
@@ -97,7 +95,6 @@ const getOwnTasks = (userId: string) =>
       .from(tasks),
   )
 
-// The app's today comes from the database (Kyiv), not from this machine.
 const getAppToday = async () => {
   const {
     rows: [{ today }],

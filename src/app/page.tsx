@@ -5,7 +5,6 @@ import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { TASK_SECTION, TASK_SECTION_ORDER } from '@/lib/tasks/sections'
 
-// The motto as a staircase: each line zooms in, from the year to the day.
 const MOTTO = [
   {
     line: 'To win a year, you have to win a month.',
@@ -23,7 +22,6 @@ const MOTTO = [
 
 const Home = () => (
   <div className="relative isolate flex flex-1 flex-col overflow-hidden">
-    {/* Soft glow in the three section colours behind the motto */}
     <div
       aria-hidden
       className="absolute inset-x-0 top-0 -z-10 mx-auto h-[36rem] max-w-5xl bg-[radial-gradient(40%_50%_at_20%_30%,rgb(244_63_94/0.12),transparent),radial-gradient(40%_50%_at_55%_20%,rgb(245_158_11/0.12),transparent),radial-gradient(40%_50%_at_85%_35%,rgb(16_185_129/0.12),transparent)] blur-2xl"
@@ -31,8 +29,6 @@ const Home = () => (
 
     <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
       <Link href="/" className="rounded-md">
-        {/* The logo file is the wordmark with wide margins around it;
-            object-cover crops them away at this height. */}
         <Image
           src="/logo/milestone-logo-black.png"
           alt="Milestone"

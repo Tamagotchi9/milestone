@@ -2,7 +2,6 @@ import 'dotenv/config'
 import { defineConfig } from 'drizzle-kit'
 import { withVerifiedTls } from './src/db/connection-string'
 
-// Generates TypeScript from the live schema. SQL migrations in drizzle/ stay the source of truth.
 export default defineConfig({
   dialect: 'postgresql',
   out: './.drizzle-pull',

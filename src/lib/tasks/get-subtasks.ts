@@ -3,8 +3,6 @@ import { withUserDb } from '@/db/with-user-db'
 import { isUuid } from '@/lib/is-uuid'
 import { asc, eq } from 'drizzle-orm'
 
-// Subtasks of one task in the order they were added. A malformed id has
-// none: the sheet already shows not-found for it through getTask.
 export const getSubtasks = async (parentId: string) => {
   if (!isUuid(parentId)) return []
   return withUserDb((tx) =>

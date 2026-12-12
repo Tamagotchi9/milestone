@@ -9,8 +9,6 @@ interface DashboardErrorProps {
   retry: () => void
 }
 
-// In production a server error reaches the client with a generic message
-// and a digest that matches the full error in the server logs.
 const getDigest = (error: unknown) =>
   error instanceof Error &&
   'digest' in error &&

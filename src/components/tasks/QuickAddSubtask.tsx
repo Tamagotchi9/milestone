@@ -12,8 +12,6 @@ interface QuickAddSubtaskProps {
   parentId: string
 }
 
-// Adds a subtask in the task sheet the way QuickAddTask adds a task: type
-// and press Enter. The field clears on success and keeps the text on error.
 const QuickAddSubtask = ({ parentId }: QuickAddSubtaskProps) => {
   const [state, formAction, isPending] = useActionState(
     createSubtask.bind(null, parentId),

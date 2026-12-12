@@ -13,12 +13,10 @@ interface TaskDetailsProps {
 }
 
 const TaskDetails = async ({ id }: TaskDetailsProps) => {
-  // In parallel: a subtask simply has no subtasks of its own.
   const [task, subtasks] = await Promise.all([getTask(id), getSubtasks(id)])
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      {/* Only the fields the client form needs cross into the RSC payload. */}
       <TaskEditable
         task={{ id: task.id, title: task.title, description: task.description }}
       >
@@ -55,7 +53,6 @@ const TaskDetails = async ({ id }: TaskDetailsProps) => {
           )}
         </article>
       </TaskEditable>
-      {/* Outside TaskEditable, so the list stays while the task is edited. */}
       {task.parentTaskId === null && (
         <TaskSubtasks parentId={task.id} subtasks={subtasks} />
       )}

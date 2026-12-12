@@ -33,8 +33,6 @@ interface PriorityMove {
 const sectionTitle = (id: string | number) =>
   isTaskPriority(id) ? TASK_SECTION[id].title : 'a section'
 
-// What a screen reader hears while a task is dragged; the defaults would
-// read out the task's id.
 const announcements: Announcements = {
   onDragStart: ({ active }) =>
     `Picked up ${active.data.current?.title}. Move it to another section.`,
@@ -50,8 +48,6 @@ const announcements: Announcements = {
     `Moving ${active.data.current?.title} was cancelled.`,
 }
 
-// With the keyboard, the arrow keys move a dragged task a whole section up or
-// down instead of a few pixels at a time.
 const sectionKeyboardCoordinates: KeyboardCoordinateGetter = (
   event,
   { currentCoordinates, context: { over, droppableRects, collisionRect } },
@@ -76,10 +72,8 @@ const TaskSections = ({ tasks }: TaskSectionsProps) => {
       current.map((task) => (task.id === id ? { ...task, priority } : task)),
   )
   const [draggedTitle, setDraggedTitle] = useState<string | null>(null)
-  // A stable id, so the aria ids dnd-kit renders match after hydration.
   const dndId = useId()
   const sensors = useSensors(
-    // A few pixels of travel before a drag starts, so a click stays a click.
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sectionKeyboardCoordinates,

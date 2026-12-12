@@ -36,8 +36,6 @@ export const createTask = async (
   }
 }
 
-// One level only: a subtask belongs to a top-level task. RLS already hides
-// other users' tasks, so a parent that is not found is not the user's.
 export const createSubtask = async (
   parentId: unknown,
   _prevState: TaskFormState,
@@ -146,8 +144,6 @@ export const setTaskCompleted = async (id: unknown, completed: unknown) => {
         completed
           ? {
               completedAt: sql`now()`,
-              // A task carried over from an earlier day is done today, so it
-              // moves to today and stays in today's list once it is ticked.
               plannedFor: sql`greatest(${tasks.plannedFor}, public.app_today())`,
             }
           : { completedAt: null },

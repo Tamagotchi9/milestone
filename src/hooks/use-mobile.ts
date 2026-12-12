@@ -11,7 +11,6 @@ const subscribe = (onChange: () => void) => {
 
 const getSnapshot = () => window.matchMedia(MOBILE_QUERY).matches
 
-// The server cannot know the viewport, so it renders the desktop layout.
 const getServerSnapshot = () => false
 
 export function useIsMobile() {

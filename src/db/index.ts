@@ -6,7 +6,6 @@ import { withVerifiedTls } from '@/db/connection-string'
 
 const connectionString = process.env.DATABASE_AUTHENTICATED_URL
 
-// pg silently falls back to PG* variables, which could bypass RLS.
 if (!connectionString) {
   throw new Error('DATABASE_AUTHENTICATED_URL is not set')
 }

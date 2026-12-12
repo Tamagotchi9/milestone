@@ -14,8 +14,6 @@ export const parseTaskForm = (formData: FormData): ParseResult => {
     }
 
   const description = getString(formData.get('description')).trim()
-  // Sent only by the add form of a priority section. The edit form has no
-  // such field, so an edit keeps the priority the task already has.
   const priority = formData.get('priority')
 
   return {
