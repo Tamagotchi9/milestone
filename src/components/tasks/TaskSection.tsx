@@ -1,4 +1,7 @@
+'use client'
+
 import { cn } from 'cn'
+import { useDroppable } from '@dnd-kit/core'
 import type { Task } from '@/db/types'
 import type { TodayTask } from '@/lib/tasks/get-today-tasks'
 import TaskRow from '@/components/tasks/TaskRow'
@@ -14,12 +17,16 @@ const TaskSection = ({ priority, tasks }: TaskSectionProps) => {
   const section = TASK_SECTION[priority]
   const headingId = `section-${priority}`
   const done = tasks.filter((task) => task.completedAt !== null).length
+  const { setNodeRef, isOver } = useDroppable({ id: priority })
 
   return (
     <section
+      ref={setNodeRef}
       aria-labelledby={headingId}
+      data-over={isOver || undefined}
       className={cn(
-        'flex flex-col gap-2 rounded-2xl border p-3 sm:p-4',
+        'flex flex-col gap-2 rounded-2xl border p-3 transition-shadow sm:p-4',
+        'data-over:ring-2',
         section.className,
       )}
     >

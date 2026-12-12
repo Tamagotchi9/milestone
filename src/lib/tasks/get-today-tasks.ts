@@ -4,12 +4,8 @@ import { and, asc, eq, isNull, lt, or, sql } from 'drizzle-orm'
 
 const appToday = sql<string>`public.app_today()`
 
-// Today's plan: tasks planned for today, done or not, and tasks left undone
-// on earlier days, which carry over until they are done. Open tasks first.
 export const getTodayTasks = () =>
   withUserDb(async (tx) => {
-    // ::text: node-postgres turns a raw date into a JS Date in the server's
-    // time zone, which could shift the day. A YYYY-MM-DD string cannot.
     const {
       rows: [{ today }],
     } = await tx.execute<{ today: string }>(
@@ -25,9 +21,12 @@ export const getTodayTasks = () =>
       })
       .from(tasks)
       .where(
-        or(
-          eq(tasks.plannedFor, appToday),
-          and(lt(tasks.plannedFor, appToday), isNull(tasks.completedAt)),
+        and(
+          isNull(tasks.parentTaskId),
+          or(
+            eq(tasks.plannedFor, appToday),
+            and(lt(tasks.plannedFor, appToday), isNull(tasks.completedAt)),
+          ),
         ),
       )
       .orderBy(

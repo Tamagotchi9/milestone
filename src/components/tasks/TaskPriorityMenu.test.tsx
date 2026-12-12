@@ -83,15 +83,11 @@ describe('TaskPriorityMenu', () => {
     const { user, rerenderWith } = await renderOpenMenu()
     await user.click(screen.getByRole('menuitemradio', { name: 'High' }))
 
-    // The server sends a priority that differs from the optimistic one,
-    // e.g. it was changed in another tab. While the update is pending,
-    // the optimistic value still wins.
     rerenderWith({ priority: 'medium' })
     expect(
       screen.getByRole('button', { name: 'Priority: High. Change priority' }),
     ).toBeInTheDocument()
 
-    // act() waits for React to commit the end of the transition.
     await finishUpdate()
 
     expect(

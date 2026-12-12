@@ -32,7 +32,6 @@ const TaskPriorityMenu = ({ id, priority }: TaskPriorityMenuProps) => {
   const [optimisticPriority, setOptimisticPriority] = useOptimistic(priority)
 
   const handlePriorityChange = (nextPriority: string) => {
-    // Radix calls onValueChange for the checked item too; skip a no-op update.
     if (!isTaskPriority(nextPriority) || nextPriority === optimisticPriority)
       return
     startTransition(async () => {
@@ -57,7 +56,6 @@ const TaskPriorityMenu = ({ id, priority }: TaskPriorityMenuProps) => {
           >
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
             {TASK_PRIORITY_LABEL[optimisticPriority]}
-            {/* Radix sets data-state on the trigger, which is this badge */}
             <ChevronDownIcon className="transition-transform duration-200 group-data-[state=open]/badge:rotate-180 motion-reduce:transition-none" />
           </button>
         </Badge>

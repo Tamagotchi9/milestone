@@ -1,6 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
-// Mirrors the UserMenu button (size="lg") so the footer does not jump when the session loads.
 const UserMenuSkeleton = () => {
   return (
     <div className="flex h-12 items-center gap-2 overflow-hidden p-2 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0">

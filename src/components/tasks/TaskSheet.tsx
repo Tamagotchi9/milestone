@@ -10,16 +10,9 @@ import {
 
 interface TaskSheetProps {
   children: React.ReactNode
-  // Where closing leads. Without it the sheet goes back in history, which is
-  // the list it was opened from. A direct visit has no such entry, so that
-  // page passes the list URL instead.
   closeTo?: string
 }
 
-// The URL is the source of truth: the sheet is always open while mounted,
-// and closing it is a navigation. Controlled `open` matters: the router keeps
-// visited pages alive, and an uncontrolled sheet would come back closed on
-// forward navigation.
 const TaskSheet = ({ children, closeTo }: TaskSheetProps) => {
   const router = useRouter()
 

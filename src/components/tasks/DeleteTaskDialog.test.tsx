@@ -74,7 +74,6 @@ describe('DeleteTaskDialog', () => {
 
     resolveDeleteTask()
 
-    // Only this state change waits for the promise, so only it needs findBy.
     expect(await screen.findByRole('button', { name: 'Delete' })).toBeEnabled()
   })
 })

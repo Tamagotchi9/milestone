@@ -14,7 +14,6 @@ const serverError = (digest: string) =>
   Object.assign(new Error('relation "tasks" does not exist'), { digest })
 
 beforeEach(() => {
-  // The component logs the error; keep the test output clean.
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 

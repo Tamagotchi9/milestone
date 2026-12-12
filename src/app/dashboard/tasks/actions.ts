@@ -36,6 +36,48 @@ export const createTask = async (
   }
 }
 
+export const createSubtask = async (
+  parentId: unknown,
+  _prevState: TaskFormState,
+  formData: FormData,
+): Promise<TaskFormState> => {
+  if (!isUuid(parentId)) {
+    throw new Error('Invalid task id')
+  }
+
+  const parsedFormData = parseTaskForm(formData)
+  if (!parsedFormData.ok)
+    return {
+      status: 'error',
+      errors: parsedFormData.errors,
+      values: {
+        title: getString(formData.get('title')),
+        description: '',
+      },
+    }
+
+  await withUserDb(async (tx) => {
+    const [parent] = await tx
+      .select({ parentTaskId: tasks.parentTaskId })
+      .from(tasks)
+      .where(eq(tasks.id, parentId))
+    if (!parent) {
+      throw new Error('Task not found')
+    }
+    if (parent.parentTaskId !== null) {
+      throw new Error('A subtask cannot have subtasks')
+    }
+    await tx
+      .insert(tasks)
+      .values({ title: parsedFormData.data.title, parentTaskId: parentId })
+  })
+  refresh()
+  return {
+    ...initialCreateTaskState({}),
+    status: 'success',
+  }
+}
+
 export const updateTask = async (
   id: unknown,
   _prevState: TaskFormState,
@@ -102,8 +144,6 @@ export const setTaskCompleted = async (id: unknown, completed: unknown) => {
         completed
           ? {
               completedAt: sql`now()`,
-              // A task carried over from an earlier day is done today, so it
-              // moves to today and stays in today's list once it is ticked.
               plannedFor: sql`greatest(${tasks.plannedFor}, public.app_today())`,
             }
           : { completedAt: null },

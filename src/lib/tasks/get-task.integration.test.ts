@@ -13,8 +13,6 @@ vi.mock('@/lib/auth/server', () => ({
   auth: { getSession: vi.fn() },
 }))
 
-// The real redirect() and notFound() throw internal Next.js errors. The mocks
-// keep the throw, so getTask still stops there, with a message to assert on.
 vi.mock('next/navigation', () => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`Redirected to ${url}`)
