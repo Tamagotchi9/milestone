@@ -6,6 +6,7 @@ const appToday = sql<string>`public.app_today()`
 
 // Today's plan: tasks planned for today, done or not, and tasks left undone
 // on earlier days, which carry over until they are done. Open tasks first.
+// Subtasks stay out: they live only in the sheet of their task.
 export const getTodayTasks = () =>
   withUserDb(async (tx) => {
     // ::text: node-postgres turns a raw date into a JS Date in the server's
@@ -25,9 +26,12 @@ export const getTodayTasks = () =>
       })
       .from(tasks)
       .where(
-        or(
-          eq(tasks.plannedFor, appToday),
-          and(lt(tasks.plannedFor, appToday), isNull(tasks.completedAt)),
+        and(
+          isNull(tasks.parentTaskId),
+          or(
+            eq(tasks.plannedFor, appToday),
+            and(lt(tasks.plannedFor, appToday), isNull(tasks.completedAt)),
+          ),
         ),
       )
       .orderBy(
