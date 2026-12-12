@@ -20,6 +20,7 @@
     "db:pull": "drizzle-kit pull --config=drizzle.pull.config.ts && cp .drizzle-pull/schema.ts .drizzle-pull/relations.ts src/db/ && rm -rf .drizzle-pull && prettier --write src/db"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
     "@neon/auth": "^0.8.2",
     "@neon/config": "^1.10.0",
     "@neon/env": "^1.6.8",

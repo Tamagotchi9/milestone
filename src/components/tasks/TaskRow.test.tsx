@@ -111,4 +111,33 @@ describe('TaskRow', () => {
       screen.getByRole('button', { name: 'Delete Call the bank' }),
     ).toBeInTheDocument()
   })
+
+  it('has a move button for dragging the task to another section', () => {
+    renderTaskRow()
+
+    expect(
+      screen.getByRole('button', { name: 'Move Call the bank' }),
+    ).toBeInTheDocument()
+  })
+
+  it('a click on the move button does not complete the task', async () => {
+    const user = renderTaskRow()
+
+    await user.click(screen.getByRole('button', { name: 'Move Call the bank' }))
+
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
+    expect(setTaskCompleted).not.toHaveBeenCalled()
+  })
+
+  it('a click on the move button does not open the sheet', async () => {
+    const user = renderTaskRow()
+    // The sheet opens by navigating through the title link, so a click that
+    // never reaches the link cannot open it.
+    const onLinkClick = vi.fn()
+    screen.getByRole('link').addEventListener('click', onLinkClick)
+
+    await user.click(screen.getByRole('button', { name: 'Move Call the bank' }))
+
+    expect(onLinkClick).not.toHaveBeenCalled()
+  })
 })
