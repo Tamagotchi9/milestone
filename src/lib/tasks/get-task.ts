@@ -1,7 +1,8 @@
 import { tasks } from '@/db/schema'
 import { withUserDb } from '@/db/with-user-db'
 import { isUuid } from '@/lib/is-uuid'
-import { eq } from 'drizzle-orm'
+import { eq, getTableColumns } from 'drizzle-orm'
+import { completedPomodoros } from '@/lib/pomodoro/completed-pomodoros'
 import { notFound } from 'next/navigation'
 
 export const getTask = async (id: string) => {
@@ -9,7 +10,10 @@ export const getTask = async (id: string) => {
     notFound()
   }
   const [task] = await withUserDb((tx) =>
-    tx.select().from(tasks).where(eq(tasks.id, id)),
+    tx
+      .select({ ...getTableColumns(tasks), pomodoros: completedPomodoros })
+      .from(tasks)
+      .where(eq(tasks.id, id)),
   )
   if (!task) {
     notFound()

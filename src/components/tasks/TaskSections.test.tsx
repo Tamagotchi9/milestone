@@ -10,6 +10,10 @@ vi.mock('@/app/dashboard/tasks/actions', () => ({
   updateTaskPriority: vi.fn(),
 }))
 
+vi.mock('@/app/dashboard/pomidoro/actions', () => ({
+  recordFocusSession: vi.fn(),
+}))
+
 const makeTask = (
   title: string,
   priority: TodayTask['priority'],
@@ -19,6 +23,7 @@ const makeTask = (
   priority,
   completedAt: null,
   carriedOver: false,
+  pomodoros: 0,
 })
 
 describe('TaskSections', () => {

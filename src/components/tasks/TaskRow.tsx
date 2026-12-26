@@ -6,11 +6,16 @@ import { useDraggable } from '@dnd-kit/core'
 import { GripVerticalIcon } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import DeleteTaskDialog from '@/components/tasks/DeleteTaskDialog'
+import FocusButton from '@/components/pomodoro/FocusButton'
+import PomodoroCount from '@/components/pomodoro/PomodoroCount'
 import { useTaskCompleted } from '@/hooks/use-task-completed'
 import type { TodayTask } from '@/lib/tasks/get-today-tasks'
 
 interface TaskRowProps {
-  task: Pick<TodayTask, 'id' | 'title' | 'completedAt' | 'carriedOver'>
+  task: Pick<
+    TodayTask,
+    'id' | 'title' | 'completedAt' | 'carriedOver' | 'pomodoros'
+  >
 }
 
 const TaskRow = ({ task }: TaskRowProps) => {
@@ -59,8 +64,12 @@ const TaskRow = ({ task }: TaskRowProps) => {
         {task.carriedOver && !completed && (
           <span className="text-xs text-muted-foreground">carried over</span>
         )}
+        <PomodoroCount count={task.pomodoros} />
       </div>
-      <div className="opacity-0 transition-opacity group-focus-within/task:opacity-100 group-hover/task:opacity-100 pointer-coarse:opacity-100">
+      <div className="flex items-center opacity-0 transition-opacity group-focus-within/task:opacity-100 group-hover/task:opacity-100 pointer-coarse:opacity-100">
+        {!completed && (
+          <FocusButton task={{ id: task.id, title: task.title }} />
+        )}
         <DeleteTaskDialog taskId={task.id} taskTitle={task.title} />
       </div>
     </div>

@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react'
 import TaskDetails from '@/components/tasks/TaskDetails'
 import { getTask } from '@/lib/tasks/get-task'
 import { getSubtasks } from '@/lib/tasks/get-subtasks'
-import type { Task } from '@/db/types'
+
+type TaskWithPomodoros = NonNullable<Awaited<ReturnType<typeof getTask>>>
 
 vi.mock('@/lib/tasks/get-task', () => ({
   getTask: vi.fn(),
@@ -20,7 +21,11 @@ vi.mock('@/app/dashboard/tasks/actions', () => ({
   createSubtask: vi.fn(),
 }))
 
-const task: Task = {
+vi.mock('@/app/dashboard/pomidoro/actions', () => ({
+  recordFocusSession: vi.fn(),
+}))
+
+const task: TaskWithPomodoros = {
   id: 'cd9c54e5-1b6f-4c4e-9a3e-2f1d8b7a6c50',
   userId: '27726ae4-3c1d-4b8e-9f2a-6d5e4c3b2a10',
   parentTaskId: null,
@@ -32,9 +37,10 @@ const task: Task = {
   updatedAt: '2026-11-26T10:00:00+00:00',
   plannedFor: '2026-11-26',
   completedAt: null,
+  pomodoros: 0,
 }
 
-const renderTaskDetails = async (value: Task = task) => {
+const renderTaskDetails = async (value: TaskWithPomodoros = task) => {
   vi.mocked(getTask).mockResolvedValue(value)
   vi.mocked(getSubtasks).mockResolvedValue([])
   render(await TaskDetails({ id: value.id }))
