@@ -9,11 +9,16 @@ vi.mock('@/app/dashboard/tasks/actions', () => ({
   deleteTask: vi.fn(),
 }))
 
+vi.mock('@/app/dashboard/pomidoro/actions', () => ({
+  recordFocusSession: vi.fn(),
+}))
+
 const task = {
   id: 'cd9c54e5-1b6f-4c4e-9a3e-2f1d8b7a6c50',
   title: 'Call the bank',
   completedAt: null,
   carriedOver: false,
+  pomodoros: 0,
 }
 
 const doneAt = '2026-12-12T09:00:00+00:00'
@@ -102,6 +107,34 @@ describe('TaskRow', () => {
     renderTaskRow({ carriedOver: true, completedAt: doneAt })
 
     expect(screen.queryByText('carried over')).not.toBeInTheDocument()
+  })
+
+  it('has a focus button on an open task', () => {
+    renderTaskRow()
+
+    expect(
+      screen.getByRole('button', { name: 'Focus on Call the bank' }),
+    ).toBeInTheDocument()
+  })
+
+  it('has no focus button on a done task', () => {
+    renderTaskRow({ completedAt: doneAt })
+
+    expect(
+      screen.queryByRole('button', { name: 'Focus on Call the bank' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows how many pomodoros the task has', () => {
+    renderTaskRow({ pomodoros: 3 })
+
+    expect(screen.getByTitle('3 pomodoros completed')).toHaveTextContent('3')
+  })
+
+  it('hides the pomodoro count when there are none', () => {
+    renderTaskRow({ pomodoros: 0 })
+
+    expect(screen.queryByText('Pomodoros:')).not.toBeInTheDocument()
   })
 
   it('has a delete button named after the task', () => {

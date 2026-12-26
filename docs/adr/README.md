@@ -16,3 +16,4 @@ To add a decision, extend the record of its area, or copy `template.md` to the n
 | [0008](0008-drag-between-priority-sections.md)        | Drag a task between priority sections                |
 | [0009](0009-dashboard-shell-and-static-rendering.md)  | Dashboard shell, static rendering and layout details |
 | [0010](0010-testing-strategy.md)                      | Testing strategy                                     |
+| [0011](0011-pomodoro-timer.md)                        | Pomodoro timer                                       |

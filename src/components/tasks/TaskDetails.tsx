@@ -7,6 +7,8 @@ import TaskEditable from '@/components/tasks/TaskEditable'
 import TaskPriorityMenu from '@/components/tasks/TaskPriorityMenu'
 import TaskDoneCheckbox from '@/components/tasks/TaskDoneCheckbox'
 import TaskSubtasks from '@/components/tasks/TaskSubtasks'
+import FocusButton from '@/components/pomodoro/FocusButton'
+import PomodoroCount from '@/components/pomodoro/PomodoroCount'
 
 interface TaskDetailsProps {
   id: string
@@ -27,6 +29,10 @@ const TaskDetails = async ({ id }: TaskDetailsProps) => {
               id={task.id}
               completed={task.completedAt !== null}
             />
+            {task.completedAt === null && (
+              <FocusButton task={{ id: task.id, title: task.title }} />
+            )}
+            <PomodoroCount count={task.pomodoros} />
           </div>
           <h1
             className={cn(

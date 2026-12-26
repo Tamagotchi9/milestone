@@ -1,6 +1,7 @@
 import { tasks } from '@/db/schema'
 import { withUserDb } from '@/db/with-user-db'
 import { and, asc, eq, isNull, lt, or, sql } from 'drizzle-orm'
+import { completedPomodoros } from '@/lib/pomodoro/completed-pomodoros'
 
 const appToday = sql<string>`public.app_today()`
 
@@ -18,6 +19,7 @@ export const getTodayTasks = () =>
         priority: tasks.priority,
         completedAt: tasks.completedAt,
         carriedOver: sql<boolean>`${tasks.plannedFor} < ${appToday}`,
+        pomodoros: completedPomodoros,
       })
       .from(tasks)
       .where(

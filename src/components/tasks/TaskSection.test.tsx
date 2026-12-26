@@ -9,12 +9,17 @@ vi.mock('@/app/dashboard/tasks/actions', () => ({
   setTaskCompleted: vi.fn(),
 }))
 
+vi.mock('@/app/dashboard/pomidoro/actions', () => ({
+  recordFocusSession: vi.fn(),
+}))
+
 const makeTask = (title: string, done = false): TodayTask => ({
   id: crypto.randomUUID(),
   title,
   priority: 'high',
   completedAt: done ? '2026-12-12T09:00:00+00:00' : null,
   carriedOver: false,
+  pomodoros: 0,
 })
 
 describe('TaskSection', () => {
